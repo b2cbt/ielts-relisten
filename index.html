@@ -10,7 +10,7 @@
 <title>IELTS Listening Review</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: one working column (Today → Coming up → History) + a narrow side column with the add form; stacks on phones. */
 :root {
@@ -31,20 +31,6 @@
   --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --r: 6px;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #12161C; --surface: #1A2029; --ink: #E5E9EF; --muted: #98A3B3; --line: #2C3440;
-    --accent: #86ACE2; --accent-ink: #0E1520; --accent-soft: #1E2B3E;
-    --late: #F2948A; --late-bg: #3A1F1C; --today: #E6B565; --today-bg: #33291A;
-    --ok: #74CC9A; --ok-bg: #18301F; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #12161C; --surface: #1A2029; --ink: #E5E9EF; --muted: #98A3B3; --line: #2C3440;
-  --accent: #86ACE2; --accent-ink: #0E1520; --accent-soft: #1E2B3E;
-  --late: #F2948A; --late-bg: #3A1F1C; --today: #E6B565; --today-bg: #33291A;
-  --ok: #74CC9A; --ok-bg: #18301F; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -165,12 +151,76 @@ details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) {
   .card, .li { transition: border-color .15s; }
 }
+
+/* A · Answer sheet: printed-form paper, one red print colour, numbered boxes, pencil notes. */
+:root {
+  --bg: #F6F5F1;
+  --surface: #FFFFFF;
+  --ink: #1B1B1B;
+  --on-ink: #FFFFFF;
+  --muted: #6E6A64;
+  --line: #E6B7BE;
+  --accent: #C8102E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FBE7EA;
+  --late: #C8102E;
+  --late-bg: #FFFFFF;
+  --today: #1B1B1B;
+  --today-bg: #F4E57C;
+  --hand: #2C3E8F;
+  --ok: #24704A;
+  --ok-bg: #E3F1E7;
+  --font-ui: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+  --r: 0px;
+  color-scheme: light;
+}
+body { background: var(--bg); color: var(--ink); font-size: 15px; }
+.wrap { max-width: 1080px; }
+
+/* header = the top band of an answer sheet */
+.sheet-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch;
+  border: 2px solid var(--accent); background: var(--surface); margin-bottom: 28px;
+}
+.sheet-mark {
+  background: var(--accent); color: var(--accent-ink);
+  font: 800 28px/1 var(--font-ui); font-stretch: 75%; letter-spacing: 0.04em;
+  display: grid; place-items: center; padding: 0 20px;
+}
+.sheet-title { padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sheet-head h1 { font: 700 28px/1.05 var(--font-ui); font-stretch: 80%; text-transform: uppercase; letter-spacing: 0.01em; }
+.sheet-head h1 em { font-style: normal; color: var(--accent); }
+.sheet-sub { color: var(--muted); font-size: 13px; }
+.sheet-date { border-left: 2px solid var(--accent); padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.sheet-lbl { font: 700 11px var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+.today-date { color: var(--ink); font-size: 14px; }
+@media (max-width: 640px) {
+  .sheet-head { grid-template-columns: minmax(0, 1fr); }
+  .sheet-mark { justify-self: stretch; place-items: center start; padding: 6px 14px; font-size: 22px; }
+  .sheet-title { padding: 12px 14px; }
+  .sheet-head h1 { font-size: 22px; }
+  .sheet-date { border-left: 0; border-top: 2px solid var(--accent); flex-direction: row; gap: 10px; align-items: baseline; padding: 8px 14px; }
+}
+
+/* section labels look printed */
+h2 {
+  color: var(--accent); font: 700 13px var(--font-ui); font-stretch: 85%; letter-spacing: 0.12em;
+  border-bottom: 2px solid var(--accent); padding-bottom: 6px; margin-bottom: 14px;
+}
+h2 .count { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 0; font-size: 12px; }
+h2 .count.hot { background: var(--accent); color: var(--accent-ink); }
 </style>
 
 <div class="wrap">
-  <header class="top">
-    <h1>IELTS Listening Review</h1>
-    <span class="today-date" id="todayLabel"></span>
+  <header class="top sheet-head">
+    <div class="sheet-mark">IELTS</div>
+    <div class="sheet-title">
+      <h1>Listening <em>re-listen</em> sheet</h1>
+      <span class="sheet-sub">Write it down. Come back to it. Listen again.</span>
+    </div>
+    <div class="sheet-date"><span class="sheet-lbl">Date</span><span class="today-date" id="todayLabel"></span></div>
   </header>
 
   <div class="grid">
