@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23C8102E'/%3E%3Cpath d='M7 11h18M7 17h18M7 23h12' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
 /* Layout: one working column (Today → Coming up → History) + a narrow side column with the add form; stacks on phones. */
 :root {
@@ -175,6 +176,15 @@ details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
   --font-hand: "Caveat", "Segoe Print", cursive;
   --r: 0px;
   color-scheme: light;
+}
+/* dark: the same form printed on a carbon copy */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --surface: #1C1C1F; --ink: #ECEAE4; --on-ink: #141416; --muted: #A09A90;
+    --line: #5C2B34; --accent: #FF5468; --accent-ink: #141416; --accent-soft: #3A1E24;
+    --late: #FF5468; --late-bg: #1C1C1F; --today: #141416; --today-bg: #E3D36A;
+    --hand: #A9BDFF; --ok: #7BCB97; --ok-bg: #1C3325; color-scheme: dark;
+  }
 }
 body { background: var(--bg); color: var(--ink); font-size: 15px; }
 .wrap { max-width: 1080px; }
