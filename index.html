@@ -247,6 +247,46 @@ h2 .count.hot { background: var(--accent); color: var(--accent-ink); }
   background-position: 0 18px;
 }
 .notes-label { display: block; font: 700 11px/18px var(--font-ui); color: var(--accent); letter-spacing: 0.1em; }
+
+/* buttons: ink and pencil */
+button, .btn { border-radius: 0; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); font-family: var(--font-ui); font-weight: 600; }
+button.primary { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+button.primary:hover { filter: none; opacity: 0.88; }
+button.ghost { border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+button.danger { color: var(--accent); border-color: var(--accent); }
+
+/* the add form is its own section of the sheet */
+.panel { border: 2px solid var(--accent); border-radius: 0; gap: 14px; background: var(--surface); }
+.panel h3 {
+  background: var(--accent); color: var(--accent-ink); margin: -16px -16px 2px; padding: 8px 16px;
+  font: 700 14px var(--font-ui); font-stretch: 85%; text-transform: uppercase; letter-spacing: 0.08em;
+}
+label.f, #gapLabel { font: 700 11px var(--font-ui) !important; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent) !important; }
+input, select, textarea {
+  border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 6px 2px;
+}
+select { background: var(--surface); }
+textarea {
+  border: 1.5px solid var(--line); padding: 0 6px; color: var(--hand);
+  font: 500 20px/26px var(--font-hand);
+  background: repeating-linear-gradient(transparent 0 25px, var(--accent-soft) 25px 26px);
+}
+input:focus, select:focus, textarea:focus { box-shadow: none; border-color: var(--accent); }
+#fTitle, #fScore { font: 500 22px var(--font-hand); color: var(--hand); }
+#fTitle::placeholder, #fScore::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.7; }
+.chips label { border-radius: 0; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; }
+.chips input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.hint { font-size: 13px; }
+
+/* lists */
+.list { border: 1.5px solid var(--line); border-radius: 0; background: var(--surface); }
+.li { border-top: 1px dashed var(--line); }
+.li-date { color: var(--accent); }
+.li-title { font-weight: 600; }
+.empty { border: 1.5px dashed var(--line); border-radius: 0; background: var(--surface); }
+.tag-done { border-radius: 0; }
+.toast { border-radius: 0; background: var(--ink); color: var(--on-ink); }
+.toast a { color: var(--on-ink); }
 </style>
 
 <div class="wrap">
