@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="IELTS Listening re-listen planner: reminds you to listen to a finished test again a few days later.">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>IELTS Listening Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one working column (Today → Coming up → History) + a narrow side column with the add form; stacks on phones. */
+:root {
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --ink: #17202C;
+  --muted: #5A6577;
+  --line: #DCE1E8;
+  --accent: #1F4E8C;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E7EEF8;
+  --late: #B3261E;
+  --late-bg: #FBEAE8;
+  --today: #8A5300;
+  --today-bg: #FBF0DC;
+  --ok: #24704A;
+  --ok-bg: #E4F3EA;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161C; --surface: #1A2029; --ink: #E5E9EF; --muted: #98A3B3; --line: #2C3440;
+    --accent: #86ACE2; --accent-ink: #0E1520; --accent-soft: #1E2B3E;
+    --late: #F2948A; --late-bg: #3A1F1C; --today: #E6B565; --today-bg: #33291A;
+    --ok: #74CC9A; --ok-bg: #18301F; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161C; --surface: #1A2029; --ink: #E5E9EF; --muted: #98A3B3; --line: #2C3440;
+  --accent: #86ACE2; --accent-ink: #0E1520; --accent-soft: #1E2B3E;
+  --late: #F2948A; --late-bg: #3A1F1C; --today: #E6B565; --today-bg: #33291A;
+  --ok: #74CC9A; --ok-bg: #18301F; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
+h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.today-date { color: var(--muted); font-family: var(--font-num); font-size: 13px; }
+
+.grid { display: grid; gap: 24px; grid-template-columns: 1fr; align-items: start; }
+@media (min-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr) 340px; } }
+.col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+
+h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+h2 .count { font-family: var(--font-num); background: var(--line); color: var(--ink); border-radius: 10px; padding: 0 7px; font-size: 12px; letter-spacing: 0; }
+h2 .count.hot { background: var(--late); color: var(--surface); }
+
+
+/* Today cards */
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.is-late { border-color: var(--late); border-left-width: 4px; }
+.card.is-today { border-color: var(--today); border-left-width: 4px; }
+.card-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.pill.late { background: var(--late-bg); color: var(--late); }
+.pill.today { background: var(--today-bg); color: var(--today); }
+.pill.round { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.card-title { font-size: 17px; font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.meta .num { font-family: var(--font-num); color: var(--ink); }
+.notes { border-left: 2px solid var(--line); padding: 2px 0 2px 10px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notes-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; display: block; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--r); padding: 18px; color: var(--muted); }
+.empty strong { color: var(--ink); font-weight: 600; }
+.empty ol { margin: 8px 0 0; padding-left: 20px; }
+
+/* Buttons and fields */
+button, .btn {
+  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  border-radius: var(--r); padding: 7px 12px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; line-height: 1.3;
+}
+button:hover, .btn:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.primary:hover { filter: brightness(1.08); }
+button.ghost { border-color: transparent; background: transparent; color: var(--muted); padding-inline: 8px; }
+button.ghost:hover { color: var(--ink); border-color: var(--line); }
+button.danger { color: var(--late); border-color: var(--late); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+input, select, textarea {
+  font: inherit; font-size: 15px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; width: 100%; min-width: 0;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+textarea { resize: vertical; min-height: 72px; }
+input[type="number"], input[type="date"], input[type="time"] { font-family: var(--font-num); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chips label { font-family: var(--font-num); font-size: 14px; border: 1px solid var(--line); border-radius: var(--r); padding: 5px 10px; cursor: pointer; color: var(--ink); background: var(--surface); }
+.chips input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chips input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.hint b { color: var(--ink); font-weight: 600; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.panel h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.err { color: var(--late); font-size: 13px; margin: 0; }
+
+.inline-form { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+/* Upcoming list */
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); }
+.li:first-child { border-top: 0; }
+.li-date { font-family: var(--font-num); font-size: 13px; }
+.li-date small { display: block; color: var(--muted); font-size: 12px; }
+.li-title { font-weight: 500; overflow-wrap: anywhere; }
+.li-sub { color: var(--muted); font-size: 13px; }
+.li-actions { display: flex; gap: 4px; align-items: center; }
+.li-confirm { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+@media (max-width: 520px) {
+  .li { grid-template-columns: 76px minmax(0, 1fr); }
+  .li-actions { grid-column: 2; }
+}
+
+/* History */
+.scores { font-family: var(--font-num); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.scores .up { color: var(--ok); }
+.scores .down { color: var(--late); }
+.tag-done { font-size: 12px; color: var(--ok); background: var(--ok-bg); border-radius: 4px; padding: 1px 6px; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--bg); border-radius: var(--r);
+  padding: 10px 14px; font-size: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  max-width: calc(100% - 32px); z-index: 20;
+}
+.toast a { color: var(--bg); font-weight: 600; }
+
+details.more summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card, .li { transition: border-color .15s; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>IELTS Listening Review</h1>
+    <span class="today-date" id="todayLabel"></span>
+  </header>
+
+  <div class="grid">
+    <main class="col">
+      <section aria-labelledby="h-today">
+        <h2 id="h-today">Re-listen today <span class="count" id="countToday">0</span></h2>
+        <div class="stack" id="todayList">
+          <div class="empty">Loading your plan…</div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-next">
+        <h2 id="h-next">Coming up <span class="count" id="countNext">0</span></h2>
+        <div id="nextList"></div>
+      </section>
+
+      <section aria-labelledby="h-hist" id="histSection" hidden>
+        <h2 id="h-hist">Review history</h2>
+        <div id="histList"></div>
+      </section>
+    </main>
+
+    <aside class="col">
+      <form class="panel" id="addForm" novalidate>
+        <h3>Add a finished listening</h3>
+        <label class="f" for="fTitle">Test
+          <input id="fTitle" name="title" placeholder="Cambridge 18, Test 2" autocomplete="off" required>
+        </label>
+        <div class="row2">
+          <label class="f" for="fPart">What you did
+            <select id="fPart" name="part">
+              <option value="full">Full test</option>
+              <option value="1">Part 1</option>
+              <option value="2">Part 2</option>
+              <option value="3">Part 3</option>
+              <option value="4">Part 4</option>
+            </select>
+          </label>
+          <label class="f" for="fScore"><span id="fScoreLabel">Score out of 40</span>
+            <input id="fScore" name="score" type="number" min="0" max="40" inputmode="numeric" placeholder="—">
+          </label>
+        </div>
+        <label class="f" for="fDate">Date done
+          <input id="fDate" name="date" type="date" required>
+        </label>
+        <div class="f" role="group" aria-labelledby="gapLabel">
+          <span id="gapLabel" style="font-size:13px;font-weight:500;color:var(--muted)">Re-listen in</span>
+          <div class="chips" id="gapChips"></div>
+        </div>
+        <p class="hint" id="gapHint"></p>
+        <label class="f" for="fNotes">Mistakes (so you know what to listen for next time)
+          <textarea id="fNotes" name="notes" placeholder="Q14 — spelled &quot;accommodation&quot; wrong&#10;Q23 — missed the paraphrase &quot;cut costs&quot; → &quot;reduce spending&quot;"></textarea>
+        </label>
+        <p class="err" id="addErr" hidden></p>
+        <button class="primary" type="submit" id="addBtn">Add to plan</button>
+      </form>
+
+      <section class="panel" aria-labelledby="h-remind">
+        <h3 id="h-remind">Don't miss the day</h3>
+        <p class="hint">This page can't send notifications when it's closed. That's why every review has an <b>Add to calendar</b> button: it creates a Google Calendar event on the right day, and your phone reminds you.</p>
+        <label class="f" for="fTime">Event time
+          <input id="fTime" type="time" value="19:00">
+        </label>
+        <p class="hint">Tip: tap Add to calendar right after adding a test. By default the notification comes 30 minutes before (you can change that in Google Calendar settings).</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-backup" id="backup">
+        <h3 id="h-backup">Backup</h3>
+        <p class="hint">Your plan is saved only in this browser. If you clear site data, it's gone. Download a backup to restore it or move it to another device.</p>
+        <div class="actions">
+          <button type="button" id="exportBtn">Download backup</button>
+          <label class="btn" for="importFile">Load backup</label>
+          <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="err" id="backupErr" hidden></p>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- dates ----------
+  const pad = n => String(n).padStart(2, "0");
+  const toStr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const today = () => toStr(new Date());
+  const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return toStr(d); };
+  const diffDays = (a, b) => {
+    const [ya, ma, da] = a.split("-").map(Number), [yb, mb, db_] = b.split("-").map(Number);
+    return Math.round((Date.UTC(yb, mb - 1, db_) - Date.UTC(ya, ma - 1, da)) / 86400000);
+  };
+  const fmtLong = s => parse(s).toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric" });
+  const fmtShort = s => parse(s).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const fmtWeek = s => parse(s).toLocaleDateString("en-US", { weekday: "short" });
+  const plural = (n, f) => Math.abs(n) === 1 ? f[0] : f[1];
+  const days = n => `${n} ${plural(n, ["day", "days"])}`;
+  const rel = n => n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${days(n)}`;
+
+  // IELTS Listening raw score (out of 40) → band
+  const BAND = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]];
+  const band = raw => { for (const [min, b] of BAND) if (raw >= min) return b.toFixed(1); return null; };
+  const maxFor = part => part === "full" ? 40 : 10;
+  const partLabel = part => part === "full" ? "full test" : `Part ${part}`;
+  const scoreText = (score, part) => {
+    if (score == null) return null;
+    let t = `${score}/${maxFor(part)}`;
+    if (part === "full") { const b = band(score); if (b) t += ` · band ${b}`; }
+    return t;
+  };
+
+  // ---------- state ----------
+  const state = { items: [], loaded: false, openDone: null, openDelete: null };
+  const LS_ITEMS = "ielts-relisten-items", LS_TIME = "ielts-relisten-time";
+
+  const lsGet = (k, fb) => { try { const v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); } catch { return fb; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g, "");
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  function saveItem(item) {
+    const i = state.items.findIndex(x => x.id === item.id);
+    if (i >= 0) state.items[i] = clone(item); else state.items.push(clone(item));
+    if (!lsSet(LS_ITEMS, state.items)) throw new Error("storage");
+    render();
+  }
+  function removeItem(id) {
+    state.items = state.items.filter(x => x.id !== id);
+    lsSet(LS_ITEMS, state.items);
+    render();
+  }
+
+  const pending = it => (it.reviews || []).find(r => !r.doneOn);
+  const doneReviews = it => (it.reviews || []).filter(r => r.doneOn);
+
+  // ---------- calendar link ----------
+  function calUrl(item, due) {
+    const time = (document.getElementById("fTime").value || "19:00").split(":");
+    const start = parse(due); start.setHours(+time[0] || 19, +time[1] || 0, 0, 0);
+    const end = new Date(start.getTime() + 40 * 60000);
+    const g = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+    const what = item.part === "full" ? item.title : `${item.title}, Part ${item.part}`;
+    let details = `Re-listen to IELTS Listening: ${what}.`;
+    if (item.score != null) details += `\nFirst try: ${scoreText(item.score, item.part)}.`;
+    if (item.notes) details += `\nMistakes:\n${item.notes}`;
+    const p = new URLSearchParams({ action: "TEMPLATE", text: `IELTS: re-listen ${what}`, dates: `${g(start)}/${g(end)}`, details });
+    return "https://calendar.google.com/calendar/render?" + p.toString();
+  }
+
+  // ---------- DOM helpers ----------
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    return e;
+  }
+  const calBtn = (item, due) => h("a", { class: "btn", href: calUrl(item, due), target: "_blank", rel: "noopener" }, "Add to calendar");
+
+  let toastTimer;
+  function toast(...kids) {
+    const t = document.getElementById("toast");
+    t.replaceChildren(...kids); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 9000);
+  }
+
+  // ---------- render ----------
+  function render() {
+    const t = today();
+    document.getElementById("todayLabel").textContent = "Today is " + fmtLong(t);
+
+    const active = state.items.filter(it => pending(it)).map(it => ({ it, due: pending(it).due }));
+    const dueNow = active.filter(x => x.due <= t).sort((a, b) => a.due.localeCompare(b.due));
+    const later = active.filter(x => x.due > t).sort((a, b) => a.due.localeCompare(b.due));
+
+    document.title = dueNow.length ? `(${dueNow.length}) IELTS Listening Review` : "IELTS Listening Review";
+    const cT = document.getElementById("countToday");
+    cT.textContent = dueNow.length; cT.classList.toggle("hot", dueNow.length > 0);
+    document.getElementById("countNext").textContent = later.length;
+
+    // Today
+    const todayList = document.getElementById("todayList");
+    if (!state.loaded) {
+      todayList.replaceChildren(h("div", { class: "empty" }, "Loading your plan…"));
+    } else if (!state.items.length) {
+      todayList.replaceChildren(h("div", { class: "empty" },
+        h("strong", null, "Your plan is empty."),
+        h("ol", null,
+          h("li", null, "Finished a listening test? Add it with the form on the right (below on a phone), with your score and mistakes."),
+          h("li", null, "Pick how many days until you re-listen. The default is 3 days."),
+          h("li", null, "Tap Add to calendar so your phone reminds you on the day."),
+          h("li", null, "On that day the test shows up here. Listen again and log your new score."))));
+    } else if (!dueNow.length) {
+      const next = later[0];
+      todayList.replaceChildren(h("div", { class: "empty" },
+        h("strong", null, "Nothing to re-listen today."),
+        next ? h("div", null, `Next: ${next.it.title}, ${fmtLong(next.due)} (${rel(diffDays(t, next.due))}).`) : h("div", null, "Add a finished listening test to schedule a review.")));
+    } else {
+      todayList.replaceChildren(...dueNow.map(x => todayCard(x.it, x.due, t)));
+    }
+
+    // Upcoming
+    const nextList = document.getElementById("nextList");
+    if (!later.length) {
+      nextList.replaceChildren(h("div", { class: "empty" }, state.loaded ? "No reviews scheduled." : "…"));
+    } else {
+      nextList.replaceChildren(h("div", { class: "list" }, later.map(x => upcomingRow(x.it, x.due, t))));
+    }
+
+    // History
+    const hist = state.items.filter(it => doneReviews(it).length).sort((a, b) => {
+      const la = doneReviews(a).slice(-1)[0].doneOn, lb = doneReviews(b).slice(-1)[0].doneOn; return lb.localeCompare(la);
+    });
+    document.getElementById("histSection").hidden = !hist.length;
+    document.getElementById("histList").replaceChildren(hist.length ? h("div", { class: "list" }, hist.map(historyRow)) : "");
+  }
+
+  function todayCard(it, due, t) {
+    const late = diffDays(due, t);
+    const round = doneReviews(it).length + 1;
+    const pill = late > 0
+      ? h("span", { class: "pill late" }, `${days(late)} overdue`)
+      : h("span", { class: "pill today" }, "Today");
+    const st = scoreText(it.score, it.part);
+    const card = h("article", { class: "card " + (late > 0 ? "is-late" : "is-today") },
+      h("div", { class: "card-head" }, pill, h("span", { class: "pill round" }, `Review #${round}`)),
+      h("h3", { class: "card-title" }, it.title, it.part !== "full" ? ` · Part ${it.part}` : ""),
+      h("div", { class: "meta" },
+        h("span", null, "First try: ", h("span", { class: "num" }, fmtShort(it.doneOn))),
+        st ? h("span", null, "Score: ", h("span", { class: "num" }, st)) : null,
+        ...doneReviews(it).map((r, i) => r.score != null ? h("span", null, `Review ${i + 1}: `, h("span", { class: "num" }, scoreText(r.score, it.part))) : null)),
+      it.notes ? h("div", { class: "notes" }, h("span", { class: "notes-label" }, "Mistakes"), it.notes) : null);
+
+    if (state.openDone === it.id) {
+      card.append(doneForm(it));
+    } else {
+      card.append(h("div", { class: "actions" },
+        h("button", { class: "primary", type: "button", onclick: () => { state.openDone = it.id; render(); focusLater(`#done-score-${it.id}`); } }, "Done — log my score"),
+        h("button", { class: "ghost", type: "button", onclick: () => snooze(it) }, "Move to tomorrow")));
+    }
+    return card;
+  }
+
+  function doneForm(it) {
+    const gaps = [[7, "7 days"], [14, "14 days"], [0, "No more reviews"]];
+    const name = `gap-${it.id}`;
+    const err = h("p", { class: "err", hidden: true });
+    const score = h("input", { id: `done-score-${it.id}`, type: "number", min: 0, max: maxFor(it.part), inputmode: "numeric", placeholder: "—" });
+    const chips = h("div", { class: "chips" }, gaps.map(([v, l], i) => [
+      h("input", { type: "radio", name, id: `${name}-${v}`, value: v, checked: i === 0 }),
+      h("label", { for: `${name}-${v}` }, l)]));
+    const form = h("form", { class: "inline-form", novalidate: true, onsubmit: async e => {
+      e.preventDefault();
+      const raw = score.value.trim();
+      let s = null;
+      if (raw !== "") { s = Number(raw); if (!Number.isInteger(s) || s < 0 || s > maxFor(it.part)) { err.textContent = `Enter a whole number from 0 to ${maxFor(it.part)}, or leave it empty.`; err.hidden = false; return; } }
+      const gap = Number(form.querySelector(`input[name="${name}"]:checked`).value);
+      const t = today();
+      const next = clone(it);
+      const p = next.reviews.find(r => !r.doneOn);
+      p.doneOn = t; p.score = s;
+      if (gap > 0) next.reviews.push({ due: addDays(t, gap), doneOn: null, score: null });
+      try {
+        await saveItem(next);
+        state.openDone = null; render();
+        if (gap > 0) toast(`Saved. Next review: ${fmtLong(addDays(t, gap))}.`, calBtnToast(next, addDays(t, gap)));
+        else toast("Saved. No more reviews for this test.");
+      } catch (ex) { err.textContent = "Couldn't save. Your browser might be blocking site storage."; err.hidden = false; }
+    } },
+      h("div", { class: "row2" },
+        h("label", { class: "f", for: score.id }, `Score now (out of ${maxFor(it.part)})`, score),
+        h("div")),
+      h("div", { class: "f" }, h("span", { style: "font-size:13px;font-weight:500;color:var(--muted)" }, "Re-listen again in"), chips),
+      err,
+      h("div", { class: "actions" },
+        h("button", { class: "primary", type: "submit" }, "Save"),
+        h("button", { class: "ghost", type: "button", onclick: () => { state.openDone = null; render(); } }, "Cancel")));
+    return form;
+  }
+
+  const calBtnToast = (it, due) => h("a", { href: calUrl(it, due), target: "_blank", rel: "noopener" }, "Add to calendar");
+
+  function upcomingRow(it, due, t) {
+    const n = diffDays(t, due);
+    const lastScore = doneReviews(it).map(r => r.score).filter(s => s != null).pop();
+    const st = scoreText(lastScore != null ? lastScore : it.score, it.part);
+    const row = h("div", { class: "li" },
+      h("div", { class: "li-date" }, `${fmtWeek(due)} ${fmtShort(due)}`, h("small", null, rel(n))),
+      h("div", { style: "min-width:0" },
+        h("div", { class: "li-title" }, it.title, it.part !== "full" ? ` · Part ${it.part}` : ""),
+        h("div", { class: "li-sub" }, `Review #${doneReviews(it).length + 1}`, st ? ` · last ${st}` : "")),
+      h("div", { class: "li-actions" },
+        calBtn(it, due),
+        h("button", { class: "ghost", type: "button", "aria-label": `Delete ${it.title}`, onclick: () => { state.openDelete = it.id; render(); } }, "Delete")));
+    if (state.openDelete === it.id) {
+      row.append(h("div", { class: "li-confirm" },
+        h("span", null, "Delete this test from your plan?"),
+        h("button", { class: "danger", type: "button", onclick: async () => { try { await removeItem(it.id); state.openDelete = null; render(); toast("Deleted."); } catch { toast("Couldn't delete. Try again."); } } }, "Yes, delete"),
+        h("button", { class: "ghost", type: "button", onclick: () => { state.openDelete = null; render(); } }, "No")));
+    }
+    return row;
+  }
+
+  function historyRow(it) {
+    const done = doneReviews(it);
+    const scores = h("div", { class: "scores" });
+    let prev = it.score;
+    scores.append(h("span", null, it.score != null ? `${it.score}` : "—"));
+    for (const r of done) {
+      scores.append(h("span", { "aria-hidden": "true" }, "→"));
+      let cls = null;
+      if (r.score != null && prev != null) cls = r.score > prev ? "up" : r.score < prev ? "down" : null;
+      scores.append(h("span", { class: cls }, r.score != null ? `${r.score}` : "—"));
+      if (r.score != null) prev = r.score;
+    }
+    scores.append(h("span", { style: "color:var(--muted)" }, `/${maxFor(it.part)}`));
+    const p = pending(it);
+    return h("div", { class: "li" },
+      h("div", { class: "li-date" }, fmtShort(done[done.length - 1].doneOn), h("small", null, `${done.length} ${plural(done.length, ["review", "reviews"])}`)),
+      h("div", { style: "min-width:0" },
+        h("div", { class: "li-title" }, it.title, it.part !== "full" ? ` · Part ${it.part}` : ""),
+        scores),
+      h("div", { class: "li-actions" }, p ? h("span", { class: "li-sub" }, `next ${fmtShort(p.due)}`) : h("span", { class: "tag-done" }, "Done")));
+  }
+
+  async function snooze(it) {
+    const next = clone(it);
+    next.reviews.find(r => !r.doneOn).due = addDays(today(), 1);
+    try { await saveItem(next); toast("Moved to tomorrow.", calBtnToast(next, addDays(today(), 1))); }
+    catch { toast("Couldn't move it. Try again."); }
+  }
+
+  const focusLater = sel => setTimeout(() => { const e = document.querySelector(sel); if (e) e.focus(); }, 0);
+
+  // ---------- add form ----------
+  const GAPS = [2, 3, 4, 5, 7];
+  const gapChips = document.getElementById("gapChips");
+  for (const g of GAPS) {
+    gapChips.append(
+      h("input", { type: "radio", name: "gap", id: `gap-${g}`, value: g, checked: g === 3, onchange: updateHint }),
+      h("label", { for: `gap-${g}` }, `${g} ${plural(g, ["day", "days"])}`));
+  }
+  const fDate = document.getElementById("fDate");
+  fDate.value = today(); fDate.max = today();
+  fDate.addEventListener("change", updateHint);
+  const fPart = document.getElementById("fPart"), fScore = document.getElementById("fScore");
+  fPart.addEventListener("change", () => { const m = maxFor(fPart.value); fScore.max = m; document.getElementById("fScoreLabel").textContent = `Score out of ${m}`; });
+
+  function currentGap() { return Number(document.querySelector('input[name="gap"]:checked').value); }
+  function updateHint() {
+    const d = fDate.value || today();
+    let due = addDays(d, currentGap());
+    const t = today();
+    const hint = document.getElementById("gapHint");
+    hint.replaceChildren("Review on ", h("b", null, fmtLong(due)), due < t ? " (already past, so it goes straight to Today)" : ` (${rel(diffDays(t, due))})`);
+  }
+  updateHint();
+
+  const fTime = document.getElementById("fTime");
+  fTime.value = lsGet(LS_TIME, "19:00");
+  fTime.addEventListener("change", () => { lsSet(LS_TIME, fTime.value); render(); });
+
+  document.getElementById("addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const err = document.getElementById("addErr");
+    err.hidden = true;
+    const title = document.getElementById("fTitle").value.trim();
+    const part = fPart.value;
+    const doneOn = fDate.value;
+    const raw = fScore.value.trim();
+    const notes = document.getElementById("fNotes").value.trim();
+    if (!title) { err.textContent = "Write which test you did, for example \"Cambridge 18, Test 2\"."; err.hidden = false; document.getElementById("fTitle").focus(); return; }
+    if (!doneOn) { err.textContent = "Add the date you did it."; err.hidden = false; return; }
+    if (doneOn > today()) { err.textContent = "The date can't be in the future."; err.hidden = false; return; }
+    let score = null;
+    if (raw !== "") { score = Number(raw); if (!Number.isInteger(score) || score < 0 || score > maxFor(part)) { err.textContent = `Score: a whole number from 0 to ${maxFor(part)}, or leave it empty.`; err.hidden = false; return; } }
+    let due = addDays(doneOn, currentGap());
+    if (due < today()) due = today();
+    const item = { id: newId(), title: title.slice(0, 120), part, doneOn, score, notes: notes.slice(0, 2000), reviews: [{ due, doneOn: null, score: null }], createdAt: new Date().toISOString() };
+    const btn = document.getElementById("addBtn");
+    btn.disabled = true;
+    try {
+      await saveItem(item);
+      e.target.reset(); fDate.value = today(); document.getElementById("gap-3").checked = true; fPart.dispatchEvent(new Event("change")); updateHint();
+      render();
+      toast(`Added. Review on ${fmtLong(due)}.`, calBtnToast(item, due));
+    } catch (ex) {
+      err.textContent = "Couldn't save. Your browser might be blocking site storage.";
+      err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- backup ----------
+  document.getElementById("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ app: "ielts-relisten", version: 1, items: state.items }, null, 2)], { type: "application/json" });
+    const a = h("a", { href: URL.createObjectURL(blob), download: `ielts-listening-${today()}.json` });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById("importFile").addEventListener("change", async e => {
+    const err = document.getElementById("backupErr"); err.hidden = true;
+    const file = e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const items = Array.isArray(data) ? data : data.items;
+      const ok = Array.isArray(items) && items.every(it => it && typeof it.id === "string" && typeof it.title === "string" && typeof it.doneOn === "string" && Array.isArray(it.reviews) && it.reviews.every(r => r && typeof r.due === "string"));
+      if (!ok) throw new Error("bad");
+      const byId = new Map(state.items.map(it => [it.id, it]));
+      for (const it of items) byId.set(it.id, it);
+      state.items = [...byId.values()]; lsSet(LS_ITEMS, state.items); render();
+      toast(`Loaded ${items.length} ${plural(items.length, ["test", "tests"])}.`);
+    } catch { err.textContent = "This doesn't look like a plan backup. Pick a file you saved with Download backup."; err.hidden = false; }
+  });
+
+  // keep "today" correct if the page stays open past midnight
+  let lastDay = today();
+  const tick = () => { if (today() !== lastDay) { lastDay = today(); fDate.max = lastDay; updateHint(); render(); } };
+  setInterval(tick, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+  state.items = lsGet(LS_ITEMS, []);
+  state.loaded = true;
+  render();
+})();
+</script>
+
+</body>
+</html>
