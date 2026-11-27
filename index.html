@@ -190,7 +190,7 @@ body { background: var(--bg); color: var(--ink); font-size: 15px; }
 .wrap { max-width: 1080px; }
 
 /* header = the top band of an answer sheet */
-.sheet-head {
+header.sheet-head {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch;
   border: 2px solid var(--accent); background: var(--surface); margin-bottom: 28px;
 }
@@ -201,13 +201,13 @@ body { background: var(--bg); color: var(--ink); font-size: 15px; }
 }
 .sheet-title { padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sheet-head h1 { font: 700 28px/1.05 var(--font-ui); font-stretch: 80%; text-transform: uppercase; letter-spacing: 0.01em; }
-.sheet-head h1 em { font-style: normal; color: var(--accent); }
+.sheet-head h1 em { font-style: normal; color: var(--accent); white-space: nowrap; }
 .sheet-sub { color: var(--muted); font-size: 13px; }
 .sheet-date { border-left: 2px solid var(--accent); padding: 10px 16px; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .sheet-lbl { font: 700 11px var(--font-ui); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
 .today-date { color: var(--ink); font-size: 14px; }
 @media (max-width: 640px) {
-  .sheet-head { grid-template-columns: minmax(0, 1fr); }
+  header.sheet-head { grid-template-columns: minmax(0, 1fr); }
   .sheet-mark { justify-self: stretch; place-items: center start; padding: 6px 14px; font-size: 22px; }
   .sheet-title { padding: 12px 14px; }
   .sheet-head h1 { font-size: 22px; }
