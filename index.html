@@ -211,6 +211,42 @@ h2 {
 }
 h2 .count { background: transparent; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 0; font-size: 12px; }
 h2 .count.hot { background: var(--accent); color: var(--accent-ink); }
+
+/* each due test is a numbered answer row */
+.stack { counter-reset: q; gap: 14px; }
+.card {
+  counter-increment: q; position: relative; border-radius: 0;
+  border: 1.5px solid var(--line); padding: 16px 16px 16px 72px; background: var(--surface);
+}
+.card::before {
+  content: counter(q); position: absolute; inset: 0 auto 0 0; width: 54px;
+  border-right: 1.5px solid var(--line); color: var(--accent);
+  font: 500 22px var(--font-num); display: flex; justify-content: center; padding-top: 14px;
+}
+.card.is-late, .card.is-today { border-left-width: 1.5px; }
+.card.is-late { border-color: var(--accent); }
+.card.is-late::before { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.card.is-today { border-color: var(--ink); }
+.card.is-today::before { border-color: var(--ink); color: var(--today); background: var(--today-bg); }
+@media (max-width: 520px) {
+  .card { padding-left: 56px; }
+  .card::before { width: 42px; font-size: 18px; }
+}
+.card-title { font: 700 20px var(--font-ui); font-stretch: 85%; }
+.pill { border-radius: 0; font: 700 11px var(--font-ui); text-transform: uppercase; letter-spacing: 0.08em; padding: 3px 7px; }
+.pill.late { border: 1.5px solid var(--accent); color: var(--accent); background: transparent; transform: rotate(-2deg); }
+.pill.today { background: var(--today-bg); color: var(--today); }
+.pill.round { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.meta { font-size: 14px; }
+
+/* the mistakes you wrote down, in pencil on ruled lines */
+.notes {
+  border-left: 0; padding: 0; white-space: pre-wrap; color: var(--hand);
+  font: 500 21px/26px var(--font-hand);
+  background-image: repeating-linear-gradient(transparent 0 25px, var(--line) 25px 26px);
+  background-position: 0 18px;
+}
+.notes-label { display: block; font: 700 11px/18px var(--font-ui); color: var(--accent); letter-spacing: 0.1em; }
 </style>
 
 <div class="wrap">
